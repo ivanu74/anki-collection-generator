@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "deck": {"id": 1748203105, "name": "Demo::Greek", "filename": "demo"},
+  "model": {"template": "vocabulary", "reverse": true},
+  "notes": [
+    {"id": "demo-001", "fields": {"Word": "νερό", "Translation": "вода"}},
+    {"id": "demo-002", "fields": {"Word": "ψωμί", "Translation": "хлеб"}}
+  ]
+}

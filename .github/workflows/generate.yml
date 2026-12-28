@@ -1,0 +1,63 @@
+name: Generate Anki decks
+on:
+  push:
+    branches: [main]
+    paths: ['requests/*.json']
+  workflow_dispatch:
+    inputs:
+      request_file:
+        description: 'Filename in requests/ (e.g. demo.json)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Compile requests
+        id: build
+        shell: bash
+        env:
+          REQUEST_FILE: ${{ inputs.request_file }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ $GITHUB_EVENT_NAME == workflow_dispatch ]]; then
+            files=("requests/$REQUEST_FILE")
+          else
+            if [[ $BEFORE =~ ^0+$ ]]; then
+              BEFORE=$(git hash-object -w -t tree /dev/null)
+            fi
+            git diff --no-renames --diff-filter=AMT --name-only -z "$BEFORE" "$GITHUB_SHA" -- ':(glob)requests/*.json' > "$RUNNER_TEMP/changes"
+            mapfile -d '' -t files < "$RUNNER_TEMP/changes"
+          fi
+          if (( ${#files[@]} == 0 )); then
+            echo 'No added or updated requests.'
+            exit 0
+          fi
+          for file in "${files[@]}"; do
+            [[ $file =~ ^requests/[a-z0-9_-]+\.json$ ]] || { echo 'Invalid request filename'; exit 1; }
+          done
+          python -m generator.main --output "$RUNNER_TEMP/decks" "${files[@]}"
+          echo 'built=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.build.outputs.built == 'true'
+        with:
+          name: anki-decks-${{ github.run_number }}
+          path: ${{ runner.temp }}/decks/*.apkg
+          retention-days: 30
+          if-no-files-found: error
