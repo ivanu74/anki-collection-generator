@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "deck": {"id": 1748203103, "name": "Demo::Vocabulary", "filename": "vocabulary"},
+  "model": {"template": "vocabulary", "reverse": true},
+  "notes": [{"id": "el-001", "fields": {
+    "Word": "θάλασσα", "Translation": "море", "Transcription": "[ˈθalasa]",
+    "Example": "Η θάλασσα είναι όμορφη.", "ExampleTranslation": "Море красивое."
+  }}]
+}

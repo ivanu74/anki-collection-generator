@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "deck": {"id": 1748203104, "name": "Demo::Cloze", "filename": "cloze"},
+  "model": {"template": "cloze"},
+  "notes": [{"id": "gap-001", "fields": {
+    "Text": "Χθες {{c1::έγραψα}} ένα {{c2::γράμμα::письмо}}.", "Extra": "Вчера я написал письмо."
+  }}]
+}

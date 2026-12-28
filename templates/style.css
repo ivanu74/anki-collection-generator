@@ -1,0 +1,12 @@
+.card { font: 20px/1.5 -apple-system, Roboto, Arial, sans-serif; color: #1e293b; background: #f8fafc; text-align: center; overflow-wrap: anywhere; padding: 16px; }
+main { max-width: 520px; margin: auto; }
+strong { display: block; font-size: 1.75em; margin: 18px 0; }
+.answer, .cloze { color: #0369a1; font-size: 1.25em; font-weight: bold; }
+small { display: block; color: #52647a; margin: 8px 0; }
+hr { border: 0; border-top: 1px solid #94a3b8; margin: 20px 0; }
+table { width: 100%; table-layout: fixed; text-align: left; }
+td { text-align: right; font-weight: bold; padding: 6px; }
+th { font-weight: normal; }
+.card.nightMode, .card.night_mode { background: #111827; color: #f1f5f9; }
+.nightMode .answer, .night_mode .answer, .nightMode .cloze, .night_mode .cloze { color: #7dd3fc; }
+.nightMode small, .night_mode small { color: #cbd5e1; }

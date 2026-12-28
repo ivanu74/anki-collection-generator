@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "deck": {"id": 1748203102, "name": "Demo::Geography", "filename": "geography"},
+  "model": {"template": "basic"},
+  "notes": [{"id": "geo-001", "fields": {"Front": "Столица Греции?", "Back": "Афины"}}]
+}

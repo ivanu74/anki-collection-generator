@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "deck": {
+    "id": 1748203101, "name": "Greek::B1::Verbs",
+    "description": "Греческие глаголы", "filename": "greek-verbs"
+  },
+  "model": {"template": "conjugation", "reverse": true},
+  "tags": ["greek", "verbs", "B1"],
+  "notes": [
+    {
+      "id": "el-verb-0001",
+      "fields": {
+        "Word": "γράφω", "Translation": "писать", "Present": "γράφω",
+        "Imperfect": "έγραφα", "Aorist": "έγραψα", "Future": "θα γράψω",
+        "Example": "Χθες έγραψα ένα γράμμα.", "ExampleTranslation": "Вчера я написал письмо."
+      }
+    },
+    {
+      "id": "el-verb-0002", "tags": ["irregular"],
+      "fields": {
+        "Word": "βλέπω", "Translation": "видеть", "Present": "βλέπω",
+        "Imperfect": "έβλεπα", "Aorist": "είδα", "Future": "θα δω",
+        "Example": "Χθες είδα έναν φίλο μου.", "ExampleTranslation": "Вчера я увидел своего друга."
+      }
+    }
+  ]
+}
