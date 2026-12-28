@@ -1,0 +1,1 @@
+"""Compile declarative Anki requests."""

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anki Collection Generator v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["version", "deck", "model", "notes"],
+  "properties": {
+    "version": {"const": 1},
+    "deck": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "filename"],
+      "properties": {
+        "id": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+        "name": {"type": "string", "pattern": "\\S", "maxLength": 200},
+        "filename": {"type": "string", "pattern": "^[a-z0-9_-]{1,80}$"},
+        "description": {"type": "string", "maxLength": 4096}
+      }
+    },
+    "model": {
+      "type": "object", "additionalProperties": false, "required": ["template"],
+      "properties": {
+        "template": {"enum": ["basic", "vocabulary", "conjugation", "cloze"]},
+        "reverse": {"type": "boolean", "default": false}
+      },
+      "if": {"properties": {"template": {"const": "cloze"}}},
+      "then": {"properties": {"reverse": {"const": false}}}
+    },
+    "tags": {"$ref": "#/$defs/tags"},
+    "notes": {
+      "type": "array", "minItems": 1, "maxItems": 5000,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "fields"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,100}$"},
+          "tags": {"$ref": "#/$defs/tags"},
+          "fields": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 8192}}
+        }
+      }
+    }
+  },
+  "allOf": [
+    {"if":{"properties":{"model":{"properties":{"template":{"const":"basic"}}}}},"then":{"properties":{"notes":{"items":{"properties":{"fields":{"$ref":"#/$defs/basic"}}}}}}},
+    {"if":{"properties":{"model":{"properties":{"template":{"const":"vocabulary"}}}}},"then":{"properties":{"notes":{"items":{"properties":{"fields":{"$ref":"#/$defs/vocabulary"}}}}}}},
+    {"if":{"properties":{"model":{"properties":{"template":{"const":"conjugation"}}}}},"then":{"properties":{"notes":{"items":{"properties":{"fields":{"$ref":"#/$defs/conjugation"}}}}}}},
+    {"if":{"properties":{"model":{"properties":{"template":{"const":"cloze"}}}}},"then":{"properties":{"notes":{"items":{"properties":{"fields":{"$ref":"#/$defs/cloze"}}}}}}}
+  ],
+  "$defs": {
+    "tags": {"type": "array", "maxItems": 64, "uniqueItems": true, "items": {"type": "string", "pattern": "^[\\w:-]{1,80}$"}},
+    "text": {"type": "string", "pattern": "\\S"},
+    "basic": {
+      "type": "object", "additionalProperties": false,
+      "required": ["Front", "Back"],
+      "properties": {"Front":{"$ref":"#/$defs/text"}, "Back":{"$ref":"#/$defs/text"}}
+    },
+    "vocabulary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["Word", "Translation"],
+      "properties": {
+        "Word":{"$ref":"#/$defs/text"}, "Translation":{"$ref":"#/$defs/text"},
+        "Transcription":{}, "Example":{}, "ExampleTranslation":{}, "Comment":{}
+      }
+    },
+    "conjugation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["Word", "Translation", "Present", "Imperfect", "Aorist", "Future"],
+      "properties": {
+        "Word":{"$ref":"#/$defs/text"}, "Translation":{"$ref":"#/$defs/text"},
+        "Present":{"$ref":"#/$defs/text"}, "Imperfect":{"$ref":"#/$defs/text"},
+        "Aorist":{"$ref":"#/$defs/text"}, "Future":{"$ref":"#/$defs/text"},
+        "Example":{}, "ExampleTranslation":{}, "Comment":{}
+      }
+    },
+    "cloze": {
+      "type": "object", "additionalProperties": false,
+      "required": ["Text"],
+      "properties": {"Text":{"$ref":"#/$defs/text", "pattern":"\\{\\{c[1-9][0-9]?::[^{}]+\\}\\}"}, "Extra":{}}
+    }
+  }
+}
