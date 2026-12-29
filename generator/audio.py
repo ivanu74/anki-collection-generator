@@ -1,7 +1,6 @@
 """Optional synthesis for Greek examples on one-way basic cards."""
 import asyncio
 import json
-import os
 import unicodedata
 from collections import Counter
 from hashlib import sha256
@@ -56,7 +55,7 @@ def synth(text, voice, path):
         import edge_tts
         async def save():
             speech = edge_tts.Communicate(text, voice, rate=RATE)
-            await asyncio.wait_for(speech.save(str(path)), 12)
+            await asyncio.wait_for(speech.save(str(path)), 6)
         asyncio.run(save())
 
 
@@ -69,25 +68,57 @@ def valid(path):
         return False
 
 
-def clip(text, voice, cache, deadline, stats):
-    for speaker in (voice, 'gtts'):
-        key = sha256(f'v1|el|{speaker}|{RATE}|{text}'.encode()).hexdigest()
-        dest = cache / f'acg_{key}.mp3'
-        if valid(dest):
-            stats['cache'] += 1
-            return dest
-        for _ in range(1 if speaker == 'gtts' else 2):
-            if monotonic() >= deadline:
+def destination(cache, text, speaker):
+    key = sha256(f'v1|el|{speaker}|{RATE}|{text}'.encode()).hexdigest()
+    return cache / f'acg_{key}.mp3'
+
+
+class Session:
+    def __init__(self, cache, deadline):
+        self.cache = cache
+        self.deadline = deadline
+        self.stats = Counter()
+        self.edge_failures = 0
+        self.resume = 0
+
+    def clip(self, note_id, text):
+        choices = [(s, destination(self.cache, text, s)) for s in (voice_for(note_id), 'gtts')]
+        # Reuse fallback audio even if Edge is healthy again or time has expired.
+        for speaker, dest in choices:
+            if valid(dest):
+                self.stats['cache'] += 1
+                return dest, None
+        errors = []
+        for speaker, dest in choices:
+            now = monotonic()
+            if now >= self.deadline:
+                errors.append('deadline')
                 break
+            edge = speaker != 'gtts'
+            if edge and now < self.resume:
+                self.stats['edge_skipped'] += 1
+                errors.append('Edge paused')
+                continue
             try:
-                with TemporaryDirectory(dir=cache) as tmp:
+                with TemporaryDirectory(dir=self.cache) as tmp:
                     part = Path(tmp) / 'clip.mp3'
                     synth(text, speaker, part)
                     if not valid(part):
                         raise ValueError('Invalid audio')
                     part.replace(dest)
-                stats[speaker] += 1
-                return dest
             except Exception as exc:
-                print(f'TTS {speaker}: {type(exc).__name__}')
-    return None
+                reason = f'{speaker}: {type(exc).__name__}'
+                print(f'TTS {note_id}: {reason}')
+                errors.append(reason)
+                self.stats['edge_errors' if edge else 'gtts_errors'] += 1
+                if edge:
+                    self.edge_failures += 1
+                    if self.edge_failures >= 3:
+                        self.resume = monotonic() + 60
+                        self.stats['edge_pauses'] += 1
+                continue
+            if edge:
+                self.edge_failures = 0
+            self.stats[speaker] += 1
+            return dest, None
+        return None, '; '.join(errors)

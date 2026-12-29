@@ -1,24 +1,49 @@
 import os
-from collections import Counter
 from pathlib import Path
+from time import monotonic
 
 from . import audio
 
 
 def prepare(req, deadline):
+    start = monotonic()
     cache = Path(os.getenv('ACG_CACHE', 'output/audio-cache'))
     cache.mkdir(parents=True, exist_ok=True)
-    clips, stats = {}, Counter()
+    session = audio.Session(cache, deadline)
+    clips, missing, pending = {}, {}, {}
     for note in req.notes:
         text = audio.sentence(note.fields['Back'])
         if text:
-            path = audio.clip(text, audio.voice_for(note.id), cache, deadline, stats)
+            pending[note.id] = text
+        else:
+            missing[note.id] = 'missing or invalid Greek example'
+
+    for attempt in range(2):
+        if attempt and monotonic() >= deadline:
+            break
+        for key, text in list(pending.items()):
+            path, reason = session.clip(key, text)
             if path:
-                clips[note.id] = path
-    total = len(req.notes)
-    line = f'{req.deck.filename}: audio {len(clips)}/{total}; missing {total-len(clips)}; {dict(stats)}'
-    print(('::warning::' if len(clips) < total else '') + line)
+                clips[key] = path
+                del pending[key]
+                missing.pop(key, None)
+                if attempt:
+                    session.stats['recovered'] += 1
+            else:
+                missing[key] = reason
+
+    end = monotonic()
+    line = (f'{req.deck.filename}: audio {len(clips)}/{len(req.notes)}; missing {len(missing)}; '
+            f'{dict(session.stats)}; deadline reached: {end >= deadline}; duration: {end-start:.1f}s')
+    print(('::warning::' if missing else '') + line)
+    details = [f'`{key}`: {reason}' for key, reason in missing.items()]
+    for detail in details:
+        print('Missing audio:', detail)
     if summary := os.getenv('GITHUB_STEP_SUMMARY'):
         with open(summary, 'a', encoding='utf-8') as stream:
             print('- ' + line, file=stream)
+            for detail in details[:100]:
+                print('  - ' + detail, file=stream)
+            if len(details) > 100:
+                print('  - Full list in Compile requests log', file=stream)
     return clips

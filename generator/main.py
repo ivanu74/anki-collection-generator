@@ -35,7 +35,7 @@ def compile_batch(paths, output):
         except (ValueError, OSError, RecursionError) as exc:
             raise ValueError(f'{path}: {exc}') from exc
     output.mkdir(parents=True, exist_ok=True)
-    deadline = monotonic() + 420
+    deadline = monotonic() + 15 * 60
     with TemporaryDirectory(dir=output) as tmp:
         for req, speak in jobs:
             target = Path(tmp) / (req.deck.filename + '.apkg')

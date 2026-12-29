@@ -5,11 +5,13 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from generator import audio
 from generator.main import compile_batch
 from generator.patches import load_patched
+from generator.speech import prepare
 
 
 class AudioTests(unittest.TestCase):
@@ -18,6 +20,41 @@ class AudioTests(unittest.TestCase):
         self.assertIsNone(audio.sentence('Афины\n\nΉθελα να πάω σπίτι.\nПеревод'))
         self.assertIsNone(audio.sentence('ήθελα\nхотеть\n\nΉθελα домой.\nперевод'))
         self.assertNotEqual(audio.voice_for('p47-01'), audio.voice_for('p47-02'))
+
+    def test_pause_and_recovery(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(audio, 'monotonic', return_value=10) as clock, patch.object(audio, 'valid', Path.is_file):
+            session = audio.Session(Path(tmp), 100)
+            def fake(text, voice, path):
+                if voice != 'gtts' and clock.return_value < 70:
+                    raise TimeoutError()
+                path.write_bytes(b'audio')
+            with patch.object(audio, 'synth', side_effect=fake) as synth:
+                for i in range(4):
+                    self.assertIsNotNone(session.clip(str(i), f'Γεια {i}')[0])
+                self.assertEqual(synth.call_count, 7)
+                self.assertEqual(session.stats['edge_skipped'], 1)
+                clock.return_value = 70
+                session.clip('5', 'Πάλι')
+                self.assertEqual(session.stats[audio.VOICES[1]], 1)
+                self.assertEqual(session.edge_failures, 0)
+                clock.return_value = 100
+                synth.reset_mock()
+                self.assertIsNotNone(session.clip('0', 'Γεια 0')[0])
+                self.assertEqual(session.clip('6', 'Άλλο'), (None, 'deadline'))
+                synth.assert_not_called()
+
+    def test_retry_only_missing(self):
+        notes = [SimpleNamespace(id=str(i), fields={'Back': f'α\nб\n\nΓεια {i}\nПривет'}) for i in range(2)]
+        req = SimpleNamespace(deck=SimpleNamespace(filename='demo'), notes=notes)
+        calls = []
+        def fake(text, voice, path):
+            calls.append(text)
+            if len(calls) <= 2:
+                raise TimeoutError()
+            path.write_bytes(b'audio')
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, ACG_CACHE=tmp, GITHUB_STEP_SUMMARY=''), patch.object(audio, 'synth', fake), patch.object(audio, 'valid', Path.is_file):
+            self.assertEqual(set(prepare(req, float('inf'))), {'0', '1'})
+            self.assertEqual(calls, ['Γεια 0', 'Γεια 0', 'Γεια 1', 'Γεια 0'])
 
     def test_package(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -47,11 +84,10 @@ class AudioTests(unittest.TestCase):
 
             with patch.dict(os.environ, ACG_CACHE=tmp, GITHUB_STEP_SUMMARY=''), patch.object(audio, 'synth', fake), patch.object(audio, 'valid', Path.is_file):
                 compile_batch([cfg, part, base], root)
-                self.assertEqual(calls, [(ex, audio.VOICES[1])] * 2 + [(ex, 'gtts')])
+                self.assertEqual(calls, [(ex, audio.VOICES[1]), (ex, 'gtts')])
                 with patch.object(audio, 'synth') as synth:
-                    synth.side_effect = TimeoutError()
                     compile_batch([cfg], root)
-                    self.assertEqual(synth.call_count, 2)
+                    synth.assert_not_called()
             with zipfile.ZipFile(root / 'sample.apkg') as archive:
                 name = json.loads(archive.read('media'))['0']
                 self.assertEqual(archive.read('0'), b'mock audio')
