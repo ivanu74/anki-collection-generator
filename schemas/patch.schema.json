@@ -1,0 +1,15 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "type":"object", "additionalProperties":false,
+  "required":["version","deck_id","examples"],
+  "properties":{
+    "version":{"const":1},
+    "deck_id":{"type":"integer","minimum":1,"maximum":2147483647},
+    "examples":{
+      "type":"object","minProperties":1,"maxProperties":5000,
+      "propertyNames":{"pattern":"^[A-Za-z0-9_-]{1,100}$"},
+      "additionalProperties":{"type":"array","minItems":2,"maxItems":2,
+        "items":{"type":"string","pattern":"\\S","maxLength":4000,"not":{"pattern":"[\\r\\n]"}}}
+    }
+  }
+}
