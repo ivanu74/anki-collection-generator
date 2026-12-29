@@ -1,17 +1,23 @@
 import argparse
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import monotonic
 
+from . import audio
 from .builder import build
 from .patches import load_patched
+from .speech import prepare
 
 
 def compile_batch(paths, output):
     jobs = []
     names, ids = set(), set()
-    # A push may contain both the base and several patches for it.
     sources = {}
     for path in paths:
+        if path.name.endswith('--audio.json'):
+            if not path.is_file() or not path.stem[:-7]:
+                raise ValueError(f'Invalid audio path: {path}')
+            path = path.with_name(path.stem[:-7] + '.json')
         slug, marker, number = path.stem.partition('--patch-')
         if marker:
             if not slug or not number.isascii() or not number.isdigit() or path.suffix != '.json' or not path.is_file():
@@ -25,14 +31,16 @@ def compile_batch(paths, output):
                 raise ValueError('Duplicate output filename or deck ID in batch')
             names.add(req.deck.filename)
             ids.add(req.deck.id)
-            jobs.append(req)
+            jobs.append((req, audio.enabled(path, req)))
         except (ValueError, OSError, RecursionError) as exc:
             raise ValueError(f'{path}: {exc}') from exc
     output.mkdir(parents=True, exist_ok=True)
+    deadline = monotonic() + 420
     with TemporaryDirectory(dir=output) as tmp:
-        for req in jobs:
+        for req, speak in jobs:
             target = Path(tmp) / (req.deck.filename + '.apkg')
-            count = build(req, target)
+            clips = prepare(req, deadline) if speak else {}
+            count = build(req, target, clips)
             print(f'{target.name}: {len(req.notes)} notes, {count} cards')
         for file in Path(tmp).glob('*.apkg'):
             file.replace(output / file.name)

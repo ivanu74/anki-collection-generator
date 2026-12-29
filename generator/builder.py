@@ -27,18 +27,23 @@ def make_model(config):
     )
 
 
-def build(req, target):
+def build(req, target, clips=None):
+    clips = clips or {}
     model = make_model(req.model)
     deck = genanki.Deck(req.deck.id, req.deck.name, description=render(req.deck.description))
     count = 0
     for item in req.notes:
+        fields = {key: render(value) for key, value in item.fields.items()}
+        if item.id in clips:
+            example, translation = fields['Back'].rsplit('<br>', 1)
+            fields['Back'] = f'{example} [sound:{clips[item.id].name}]<br>{translation}'
         note = genanki.Note(
             model=model,
-            fields=[render(item.fields.get(field['name'], '')) for field in model.fields],
+            fields=[fields.get(field['name'], '') for field in model.fields],
             tags=list(dict.fromkeys(req.tags + item.tags)),
             guid=genanki.guid_for('anki-collection-generator', str(req.deck.id), item.id),
         )
         count += len(note.cards)
         deck.add_note(note)
-    genanki.Package(deck).write_to_file(str(target))
+    genanki.Package(deck, media_files=list(map(str, clips.values()))).write_to_file(str(target))
     return count
