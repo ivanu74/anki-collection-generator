@@ -3,15 +3,24 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .builder import build
-from .validator import load
+from .patches import load_patched
 
 
 def compile_batch(paths, output):
     jobs = []
     names, ids = set(), set()
+    # A push may contain both the base and several patches for it.
+    sources = {}
     for path in paths:
+        slug, marker, number = path.stem.partition('--patch-')
+        if marker:
+            if not slug or not number.isascii() or not number.isdigit() or path.suffix != '.json' or not path.is_file():
+                raise ValueError(f'Invalid patch path: {path}')
+            path = path.with_name(slug + '.json')
+        sources[path] = None
+    for path in sources:
         try:
-            req = load(path)
+            req = load_patched(path)
             if req.deck.filename in names or req.deck.id in ids:
                 raise ValueError('Duplicate output filename or deck ID in batch')
             names.add(req.deck.filename)
