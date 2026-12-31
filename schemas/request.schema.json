@@ -18,7 +18,7 @@
     "model": {
       "type": "object", "additionalProperties": false, "required": ["template"],
       "properties": {
-        "template": {"enum": ["basic", "vocabulary", "conjugation", "cloze"]},
+        "template": {"enum": ["basic", "vocabulary", "conjugation", "cloze", "memory"]},
         "reverse": {"type": "boolean", "default": false}
       },
       "if": {"properties": {"template": {"const": "cloze"}}},
@@ -41,6 +41,7 @@
     {"if":{"properties":{"model":{"properties":{"template":{"const":"basic"}}}}},"then":{"properties":{"notes":{"items":{"properties":{"fields":{"$ref":"#/$defs/basic"}}}}}}},
     {"if":{"properties":{"model":{"properties":{"template":{"const":"vocabulary"}}}}},"then":{"properties":{"notes":{"items":{"properties":{"fields":{"$ref":"#/$defs/vocabulary"}}}}}}},
     {"if":{"properties":{"model":{"properties":{"template":{"const":"conjugation"}}}}},"then":{"properties":{"notes":{"items":{"properties":{"fields":{"$ref":"#/$defs/conjugation"}}}}}}},
+    {"if":{"properties":{"model":{"properties":{"template":{"const":"memory"}}}}},"then":{"properties":{"notes":{"items":{"properties":{"fields":{"$ref":"#/$defs/memory"}}}}}}},
     {"if":{"properties":{"model":{"properties":{"template":{"const":"cloze"}}}}},"then":{"properties":{"notes":{"items":{"properties":{"fields":{"$ref":"#/$defs/cloze"}}}}}}}
   ],
   "$defs": {
@@ -67,6 +68,16 @@
         "Present":{"$ref":"#/$defs/text"}, "Imperfect":{"$ref":"#/$defs/text"},
         "Aorist":{"$ref":"#/$defs/text"}, "Future":{"$ref":"#/$defs/text"},
         "Example":{}, "ExampleTranslation":{}, "Comment":{}
+      }
+    },
+    "memory": {
+      "type": "object", "additionalProperties": false,
+      "required": ["Word", "Translation", "Example", "ExampleTranslation"],
+      "properties": {
+        "Word":{"$ref":"#/$defs/text"}, "Translation":{"$ref":"#/$defs/text"},
+        "Example":{"$ref":"#/$defs/text"}, "ExampleTranslation":{"$ref":"#/$defs/text"},
+        "Association":{}, "AssociationType":{}, "Present":{}, "Imperfect":{}, "Aorist":{}, "Future":{},
+        "Opposite":{}, "Related":{}, "Collocation":{}, "Grammar":{}, "Comment":{}
       }
     },
     "cloze": {
