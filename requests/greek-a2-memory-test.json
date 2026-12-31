@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "deck": {"id": 1927315604, "name": "Greek::A2::Memory — прототип", "filename": "greek-a2-memory-test"},
+  "model": {"template": "memory", "reverse": true},
+  "tags": ["greek", "A2", "memory_prototype"],
+  "notes": [
+    {"id": "mem-01", "fields": {
+      "Word": "χάνω", "Translation": "терять, проигрывать",
+      "Association": "Потерял паспорт перед вылетом — всё, ХАНА!", "AssociationType": "Созвучие, не произношение",
+      "Example": "Συχνά χάνω τα κλειδιά μου.", "ExampleTranslation": "Я часто теряю ключи.",
+      "Present": "χάνω", "Imperfect": "έχανα", "Aorist": "έχασα", "Future": "θα χάσω",
+      "Opposite": "βρίσκω — находить", "Collocation": "χάνω χρόνο — терять время"
+    }},
+    {"id": "mem-02", "fields": {
+      "Word": "μπαίνω", "Translation": "входить, заходить",
+      "Association": "Открываю дверь бани, вхожу и исчезаю в облаке пара.", "AssociationType": "Образ",
+      "Example": "Μπαίνω στο σπίτι χωρίς παπούτσια.", "ExampleTranslation": "Я вхожу в дом без обуви.",
+      "Present": "μπαίνω", "Imperfect": "έμπαινα", "Aorist": "μπήκα", "Future": "θα μπω",
+      "Opposite": "βγαίνω — выходить", "Grammar": "μπαίνω σε + винительный падеж: σε + το → στο"
+    }},
+    {"id": "mem-03", "fields": {
+      "Word": "θυμάμαι", "Translation": "помнить, вспоминать",
+      "Association": "Вижу на старом фото маму и сразу вспоминаю её голос.", "AssociationType": "Образ",
+      "Example": "Θυμάμαι ακόμα το πρώτο μας ταξίδι.", "ExampleTranslation": "Я до сих пор помню нашу первую поездку.",
+      "Present": "θυμάμαι", "Imperfect": "θυμόμουν", "Aorist": "θυμήθηκα", "Future": "θα θυμηθώ",
+      "Opposite": "ξεχνάω — забывать"
+    }},
+    {"id": "mem-04", "fields": {
+      "Word": "τρέχω", "Translation": "бежать, бегать",
+      "Association": "Бегу по ТРЕКУ, а финишная лента убегает от меня.", "AssociationType": "Созвучие, не произношение",
+      "Example": "Κάθε πρωί τρέχω στο πάρκο.", "ExampleTranslation": "Каждое утро я бегаю в парке.",
+      "Present": "τρέχω", "Imperfect": "έτρεχα", "Aorist": "έτρεξα", "Future": "θα τρέξω",
+      "Related": "το τρέξιμο — бег"
+    }},
+    {"id": "mem-05", "fields": {
+      "Word": "πληρώνω", "Translation": "платить, оплачивать",
+      "Association": "Когда я оплачиваю счёт, кошелёк плачет монетами.", "AssociationType": "Образ",
+      "Example": "Συνήθως πληρώνω με κάρτα.", "ExampleTranslation": "Обычно я плачу картой.",
+      "Present": "πληρώνω", "Imperfect": "πλήρωνα", "Aorist": "πλήρωσα", "Future": "θα πληρώσω",
+      "Collocation": "πληρώνω με μετρητά — платить наличными"
+    }}
+  ]
+}
