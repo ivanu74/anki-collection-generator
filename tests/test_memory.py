@@ -39,14 +39,19 @@ class MemoryTests(unittest.TestCase):
             self.assertIn(prompt, card['qfmt'])
             self.assertEqual(card['qfmt'].count('{{'), 1)
             self.assertEqual(card['afmt'].count('{{Audio}}'), 1)
-            self.assertIn('{{#Association}}', card['afmt'])
+            self.assertIn('{{#Association}}<details open>', card['afmt'])
+            self.assertEqual(card['afmt'].count('<details open>'), 1)
+            for tense in ('Ενεστώτας', 'Παρατατικός', 'Αόριστος', 'Συνοπτικός μέλλοντας'):
+                self.assertIn(tense, card['afmt'])
+        count = len(self.req.notes)
+        self.assertGreaterEqual(count, 5)
         with zipfile.ZipFile(self.root / (SOURCE.stem + '.apkg')) as archive, closing(sqlite3.connect(':memory:')) as db:
             db.deserialize(archive.read('collection.anki2'))
-            self.assertEqual(db.execute('select count(*) from cards').fetchone()[0], 10)
+            self.assertEqual(db.execute('select count(*) from cards').fetchone()[0], 2 * count)
             files = {name: archive.read(key).decode() for key, name in json.loads(archive.read('media')).items()}
-            self.assertEqual(len(files), 5)
+            self.assertEqual(len(files), count)
             rows = dict(db.execute('select guid, flds from notes'))
-            self.assertEqual(len(rows), 5)
+            self.assertEqual(len(rows), count)
             for n in self.req.notes:
                 guid = genanki.guid_for('anki-collection-generator', str(self.req.deck.id), n.id)
                 values = dict(zip([f['name'] for f in model.fields], rows[guid].split('\x1f'), strict=True))

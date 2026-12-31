@@ -5,15 +5,15 @@
     <div>{{Example}} {{Audio}}</div>
     <div class="gloss">{{ExampleTranslation}}</div>
   </div>
-  {{#Association}}<details><summary>Ассоциация</summary>
+  {{#Association}}<details open><summary>Ассоциация</summary>
     {{#AssociationType}}<div class="label">{{AssociationType}}</div>{{/AssociationType}}
     {{Association}}
   </details>{{/Association}}
   {{#HasForms}}<details><summary>Формы глагола</summary>
-    {{#Present}}<div class="form">Настоящее <b>{{Present}}</b></div>{{/Present}}
-    {{#Imperfect}}<div class="form">Имперфект <b>{{Imperfect}}</b></div>{{/Imperfect}}
-    {{#Aorist}}<div class="form">Аорист <b>{{Aorist}}</b></div>{{/Aorist}}
-    {{#Future}}<div class="form">Будущее <b>{{Future}}</b></div>{{/Future}}
+    {{#Present}}<div class="form"><span>Ενεστώτας</span> <b>{{Present}}</b></div>{{/Present}}
+    {{#Imperfect}}<div class="form"><span>Παρατατικός</span> <b>{{Imperfect}}</b></div>{{/Imperfect}}
+    {{#Aorist}}<div class="form"><span>Αόριστος</span> <b>{{Aorist}}</b></div>{{/Aorist}}
+    {{#Future}}<div class="form"><span>Συνοπτικός μέλλοντας</span> <b>{{Future}}</b></div>{{/Future}}
   </details>{{/HasForms}}
   {{#Collocation}}<details><summary>Сочетания</summary>{{Collocation}}</details>{{/Collocation}}
   {{#Opposite}}<details><summary>Антоним</summary>{{Opposite}}</details>{{/Opposite}}
