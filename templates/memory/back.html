@@ -1,0 +1,23 @@
+<div class="memory">
+  <div class="term">{{Word}}</div>
+  <div class="meaning">{{Translation}}</div>
+  <div id="answer" class="context">
+    <div>{{Example}} {{Audio}}</div>
+    <div class="gloss">{{ExampleTranslation}}</div>
+  </div>
+  {{#Association}}<details open><summary>Ассоциация</summary>
+    {{#AssociationType}}<div class="label">{{AssociationType}}</div>{{/AssociationType}}
+    {{Association}}
+  </details>{{/Association}}
+  {{#HasForms}}<details><summary>Формы глагола</summary>
+    {{#Present}}<div class="form"><span>Ενεστώτας</span> <b>{{Present}}</b></div>{{/Present}}
+    {{#Imperfect}}<div class="form"><span>Παρατατικός</span> <b>{{Imperfect}}</b></div>{{/Imperfect}}
+    {{#Aorist}}<div class="form"><span>Αόριστος</span> <b>{{Aorist}}</b></div>{{/Aorist}}
+    {{#Future}}<div class="form"><span>Συνοπτικός μέλλοντας</span> <b>{{Future}}</b></div>{{/Future}}
+  </details>{{/HasForms}}
+  {{#Collocation}}<details><summary>Сочетания</summary>{{Collocation}}</details>{{/Collocation}}
+  {{#Opposite}}<details><summary>Антоним</summary>{{Opposite}}</details>{{/Opposite}}
+  {{#Related}}<details><summary>Связанные слова</summary>{{Related}}</details>{{/Related}}
+  {{#Grammar}}<details><summary>Грамматика</summary>{{Grammar}}</details>{{/Grammar}}
+  {{#Comment}}<details><summary>Заметка</summary>{{Comment}}</details>{{/Comment}}
+</div>

@@ -12,7 +12,10 @@ def prepare(req, deadline):
     session = audio.Session(cache, deadline)
     clips, missing, pending = {}, {}, {}
     for note in req.notes:
-        text = audio.sentence(note.fields['Back'])
+        if 'Back' in note.fields:
+            text = audio.sentence(note.fields['Back'])
+        else:
+            text = audio.greek_example(note.fields['Example'])
         if text:
             pending[note.id] = text
         else:

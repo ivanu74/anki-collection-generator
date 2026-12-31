@@ -1,4 +1,4 @@
-"""Optional synthesis for Greek examples on one-way basic cards."""
+"""Optional synthesis for Greek examples on one-way basic and Memory cards."""
 import asyncio
 import json
 import unicodedata
@@ -26,8 +26,8 @@ def enabled(source, req):
     cfg = json.loads(path.read_text('utf-8'), object_pairs_hook=unique_keys)
     if cfg != {'deck_id': req.deck.id, 'audio': 'el-GR'} or type(cfg['deck_id']) is not int:
         raise ValueError(f'{path.name}: expected matching deck_id and audio el-GR')
-    if req.model.template != 'basic' or req.model.reverse:
-        raise ValueError('Audio requires basic without reverse')
+    if req.model.template != 'memory' and (req.model.template != 'basic' or req.model.reverse):
+        raise ValueError('Audio requires memory or basic without reverse')
     return True
 
 
@@ -35,7 +35,11 @@ def sentence(back):
     lines = back.split('\n')
     if len(lines) != 5 or lines[2] or not lines[4].strip():
         return None
-    text = unicodedata.normalize('NFC', lines[3].strip())
+    return greek_example(lines[3])
+
+
+def greek_example(value):
+    text = unicodedata.normalize('NFC', value.strip())
     letters = [c for c in text if c.isalpha()]
     if letters and len(text) <= 300 and all(unicodedata.name(c, '').startswith('GREEK ') for c in letters):
         return text
