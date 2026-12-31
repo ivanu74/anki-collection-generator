@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "deck": {
+    "id": 1748203105,
+    "name": "Demo::Memory",
+    "description": "Practice a Greek verb in context in both directions.",
+    "filename": "memory"
+  },
+  "model": {"template": "memory", "reverse": true},
+  "tags": ["greek", "A2"],
+  "notes": [
+    {
+      "id": "memory-001",
+      "fields": {
+        "Word": "χάνω",
+        "Translation": "to lose",
+        "Example": "Συχνά χάνω τα κλειδιά μου.",
+        "ExampleTranslation": "I often lose my keys.",
+        "Association": "Picture your keys disappearing into a bottomless pocket.",
+        "AssociationType": "Visual cue",
+        "Present": "χάνω",
+        "Imperfect": "έχανα",
+        "Aorist": "έχασα",
+        "Future": "θα χάσω",
+        "Collocation": "χάνω χρόνο — to waste time",
+        "Opposite": "βρίσκω — to find"
+      }
+    }
+  ]
+}

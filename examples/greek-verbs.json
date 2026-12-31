@@ -2,7 +2,7 @@
   "version": 1,
   "deck": {
     "id": 1748203101, "name": "Greek::B1::Verbs",
-    "description": "Греческие глаголы", "filename": "greek-verbs"
+    "description": "Greek verbs", "filename": "greek-verbs"
   },
   "model": {"template": "conjugation", "reverse": true},
   "tags": ["greek", "verbs", "B1"],
